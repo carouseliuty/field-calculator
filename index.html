@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>电场强度速算表</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 12px;
+            text-align: center;
+        }
+        .header h1 { font-size: 18px; margin-bottom: 4px; font-weight: 600; }
+        .header p { opacity: 0.9; font-size: 11px; }
+        
+        .input-section {
+            padding: 12px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .input-item label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 5px;
+            font-size: 12px;
+            display: block;
+        }
+        .input-item input,
+        .input-item select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: white;
+            cursor: pointer;
+        }
+        .input-item input:focus,
+        .input-item select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        .input-item select {
+            appearance: none;
+            background-image: url("image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23667eea' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 35px;
+        }
+        
+        .logic-flow {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 6px;
+            padding: 10px;
+            font-size: 11px;
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        .logic-flow strong { color: #d39e00; display: block; margin-bottom: 5px; }
+        .logic-step {
+            margin: 4px 0;
+            padding-left: 15px;
+            position: relative;
+            line-height: 1.4;
+        }
+        .logic-step::before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: #d39e00;
+        }
+        
+        .formula-box {
+            background: #e7f3ff;
+            border-left: 3px solid #2196F3;
+            padding: 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            color: #1976D2;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+        
+        .warning-box {
+            background: #f8d7da;
+            border: 1px solid #dc3545;
+            border-radius: 6px;
+            padding: 8px;
+            margin-bottom: 10px;
+            font-size: 11px;
+            color: #721c24;
+            display: none;
+        }
+        .warning-box.show { display: block; }
+        
+        .table-section { padding: 12px; overflow-x: auto; }
+        
+        .table-wrapper {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin-bottom: 10px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            min-width: 520px;
+        }
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 6px;
+            text-align: center;
+            font-weight: 600;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+        }
+        td {
+            padding: 8px 6px;
+            text-align: center;
+            border-bottom: 1px solid #dee2e6;
+            white-space: nowrap;
+        }
+        tr:hover { background: #f8f9fa; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        tr:nth-child(even):hover { background: #e9ecef; }
+        .highlight { background: #e8f5e9 !important; font-weight: 600; }
+        
+        .col-intensity { color: #666; font-size: 11px; }
+        .col-exec { 
+            background: #fff3e0; 
+            border-radius: 3px; 
+            padding: 2px 6px;
+            font-weight: 600;
+            color: #e65100;
+            display: inline-block;
+            min-width: 30px;
+        }
+        .col-field { 
+            font-weight: bold; 
+            color: #667eea;
+            font-size: 12px;
+        }
+        .col-delta {
+            color: #28a745;
+            font-weight: 600;
+            font-size: 11px;
+        }
+        .col-delta.zero {
+            color: #999;
+            font-weight: normal;
+        }
+        
+        .result-summary {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: none;
+        }
+        .result-summary.show { display: block; }
+        .result-summary h3 {
+            color: #155724;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        .result-item {
+            background: white;
+            padding: 8px 6px;
+            border-radius: 4px;
+            text-align: center;
+            border: 1px solid #c3e6cb;
+        }
+        .result-item .label {
+            font-size: 10px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+        .result-item .value {
+            font-size: 14px;
+            font-weight: bold;
+            color: #28a745;
+        }
+        .result-item .sub {
+            font-size: 9px;
+            color: #999;
+            margin-top: 2px;
+        }
+        
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .export-btn, .screenshot-btn {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .export-btn:hover, .screenshot-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 15px rgba(102, 126, 234, 0.4);
+        }
+        .export-btn:active, .screenshot-btn:active { transform: translateY(0); }
+        
+        .screenshot-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        /* 截图专用样式 */
+        .screenshot-mode .input-section,
+        .screenshot-mode .logic-flow,
+        .screenshot-mode .btn-group,
+        .screenshot-mode .warning-box {
+            display: none !important;
+        }
+        .screenshot-mode .container {
+            box-shadow: none;
+            border-radius: 0;
+        }
+        .screenshot-mode .table-section {
+            padding: 20px;
+        }
+        
+        /* 移动端优化 */
+        @media (max-width: 480px) {
+            body { padding: 5px; }
+            .container { border-radius: 6px; }
+            .header { padding: 12px 10px; }
+            .header h1 { font-size: 16px; }
+            .header p { font-size: 10px; }
+            
+            .input-section { padding: 10px; }
+            .input-group { grid-template-columns: 1fr; gap: 8px; }
+            .input-item input,
+            .input-item select {
+                font-size: 16px;
+                padding: 12px;
+            }
+            .input-item label { font-size: 13px; }
+            
+            .logic-flow { font-size: 10px; padding: 8px; }
+            .formula-box { font-size: 9px; padding: 6px; }
+            
+            .table-section { padding: 10px; }
+            table { font-size: 11px; min-width: 480px; }
+            th { padding: 6px 4px; font-size: 11px; }
+            td { padding: 6px 4px; font-size: 11px; }
+            .col-field { font-size: 11px; }
+            .col-intensity { font-size: 10px; }
+            .col-delta { font-size: 10px; }
+            
+            .result-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+            .result-item { padding: 6px 4px; }
+            .result-item .label { font-size: 9px; }
+            .result-item .value { font-size: 13px; }
+            .result-item .sub { font-size: 8px; }
+            
+            .btn-group { grid-template-columns: 1fr; }
+        }
+        
+        @media (max-width: 360px) {
+            table { font-size: 10px; min-width: 440px; }
+            th { padding: 5px 3px; font-size: 10px; }
+            td { padding: 5px 3px; font-size: 10px; }
+            .col-exec { min-width: 25px; padding: 2px 4px; }
+        }
+        
+        @media (max-height: 500px) and (orientation: landscape) {
+            .header { padding: 8px; }
+            .header h1 { font-size: 14px; }
+            .input-section { padding: 8px; }
+            .table-section { padding: 8px; }
+            table { font-size: 10px; }
+        }
+        
+        .loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 8px;
+            z-index: 9999;
+            display: none;
+        }
+        .loading.show { display: block; }
+    </style>
+</head>
+<body>
+    <div class="container" id="captureArea">
+        <div class="header">
+            <h1>⚡ 电场强度速算表</h1>
+            <p>90%最低14%限制 | 100%阈值百分比限制</p>
+        </div>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <div class="input-item">
+                    <label for="e100">E100% (电场基准值)</label>
+                    <input type="number" id="e100" placeholder="如：76.5766" step="0.0001">
+                </div>
+                <div class="input-item">
+                    <label for="threshold">静息运动阈值（%）</label>
+                    <select id="threshold">
+                        <option value="20">20%</option>
+                        <option value="25">25%</option>
+                        <option value="30" selected>30%</option>
+                        <option value="35">35%</option>
+                        <option value="40">40%</option>
+                        <option value="45">45%</option>
+                        <option value="50">50%</option>
+                        <option value="55">55%</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="warningBox" class="warning-box">
+                ⚠️ 注意：90%位置计算强度 < 14%，已强制调整为14%
+            </div>
+            
+            <div class="logic-flow">
+                <strong>📐 计算流程：</strong>
+                <div class="logic-step">① 90%位置：电场=27 V/m → 反算强度A，若A<14%则强制A=14%</div>
+                <div class="logic-step">② 100%位置：强度B = 阈值 × 限制系数（20-25:140%, 30-35:120%, 40:110%, 45:100%, 50-55:90%）</div>
+                <div class="logic-step">③ 线性插值：强度(p) = A + (B-A)×(p-90)/10</div>
+                <div class="logic-step">④ 执行强度：round(强度参数)</div>
+                <div class="logic-step">⑤ 最终电场：E = E100% × √(执行强度/100)</div>
+                <div class="formula-box">
+                    反算：强度=100×(E/E100%)² | 最低限制：A≥14% | 正算：E=E100%×√(执行强度/100)
+                </div>
+            </div>
+        </div>
+        
+        <div class="table-section">
+            <div id="resultSummary" class="result-summary">
+                <h3>📊 关键节点结果</h3>
+                <div class="result-grid">
+                    <div class="result-item">
+                        <div class="label">90% 强度参数</div>
+                        <div class="value" id="int90">-</div>
+                        <div class="sub" id="sub90">由27V/m反算</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="label">90% 执行强度</div>
+                        <div class="value" id="exec90">-</div>
+                        <div class="sub">四舍五入取整</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="label">100% 执行强度</div>
+                        <div class="value" id="exec100">-</div>
+                        <div class="sub" id="sub100">阈值×限制系数</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="label">100% 电场值</div>
+                        <div class="value" id="field100">-</div>
+                        <div class="sub">基于执行强度</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="table-wrapper">
+                <table id="resultTable">
+                    <thead>
+                        <tr>
+                            <th>刻度<br>(%)</th>
+                            <th>强度参数<br><span style="font-weight:normal;font-size:10px;color:#ccc">(精确值)</span></th>
+                            <th>执行强度<br><span style="font-weight:normal;font-size:10px;color:#ccc">(四舍五入)</span></th>
+                            <th>电场强度<br><span style="font-weight:normal;font-size:10px;color:#ccc">(V/m)</span></th>
+                            <th>强度增量<br><span style="font-weight:normal;font-size:10px;color:#ccc">(Δ执行强度)</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr>
+                            <td colspan="5" style="color: #999; padding: 30px; text-align: center;">
+                                请输入 E100% 后自动计算
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="btn-group">
+                <button class="export-btn" onclick="exportCSV()">📄 导出CSV</button>
+                <button class="screenshot-btn" onclick="captureScreenshot()">📷 导出图片</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="loading" id="loading">正在生成图片...</div>
+
+    <script>
+        const e100Input = document.getElementById('e100');
+        const thresholdSelect = document.getElementById('threshold');
+        const tableBody = document.getElementById('tableBody');
+        const resultSummary = document.getElementById('resultSummary');
+        const warningBox = document.getElementById('warningBox');
+        
+        // 阈值对应的限制系数
+        const thresholdLimits = {
+            20: 1.4,
+            25: 1.4,
+            30: 1.2,
+            35: 1.2,
+            40: 1.1,
+            45: 1.0,
+            50: 0.9,
+            55: 0.9
+        };
+        
+        function calculate() {
+            const e100 = parseFloat(e100Input.value);
+            const threshold = parseFloat(thresholdSelect.value);
+            
+            if (isNaN(e100) || e100 <= 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="color: #999; padding: 30px; text-align: center;">
+                            请输入有效的 E100% 后自动计算
+                        </td>
+                    </tr>
+                `;
+                resultSummary.classList.remove('show');
+                warningBox.classList.remove('show');
+                return;
+            }
+            
+            // Step 1: 计算90%位置的强度参数A
+            const field90 = 27;
+            let intensityA = 100 * Math.pow(field90 / e100, 2);
+            let isAAdjusted = false;
+            
+            // 如果<10，则强制为10
+            if (intensityA < 14) {
+                intensityA = 14;
+                isAAdjusted = true;
+                warningBox.classList.add('show');
+            } else {
+                warningBox.classList.remove('show');
+            }
+            
+            // Step 2: 计算100%位置的强度参数B
+            const limitMultiplier = thresholdLimits[threshold] || 1.2;
+            const intensityB = threshold * limitMultiplier;
+            
+            // Step 3: 更新摘要
+            const exec90 = Math.round(intensityA);
+            const exec100 = Math.round(intensityB);
+            const field100 = e100 * Math.sqrt(exec100 / 100);
+            
+            document.getElementById('int90').textContent = intensityA.toFixed(4);
+            document.getElementById('sub90').textContent = isAAdjusted ? '强制最低14%' : '由27V/m反算';
+            document.getElementById('exec90').textContent = exec90;
+            document.getElementById('exec100').textContent = exec100;
+            document.getElementById('sub100').textContent = `阈值×${(limitMultiplier*100).toFixed(0)}%`;
+            document.getElementById('field100').textContent = field100.toFixed(4);
+            resultSummary.classList.add('show');
+            
+            // Step 4: 预计算所有刻度的执行强度
+            const execIntensities = [];
+            for (let percent = 90; percent <= 100; percent++) {
+                const ratio = (percent - 90) / 10;
+                const intensity = intensityA + (intensityB - intensityA) * ratio;
+                execIntensities.push(Math.round(intensity));
+            }
+            
+            // Step 5: 生成表格 (90-100%)
+            let html = '';
+            for (let i = 0; i <= 10; i++) {
+                const percent = 90 + i;
+                const ratio = i / 10;
+                const intensity = intensityA + (intensityB - intensityA) * ratio;
+                const execIntensity = execIntensities[i];
+                
+                // 根据执行强度计算最终电场值
+                const field = e100 * Math.sqrt(execIntensity / 100);
+                
+                // 计算执行强度增量（上一个到当前）
+                let deltaNote = '-';
+                let deltaClass = 'zero';
+                if (i > 0) {
+                    const prevExecIntensity = execIntensities[i - 1];
+                    const delta = execIntensity - prevExecIntensity;
+                    if (delta > 0) {
+                        deltaNote = `+${delta}`;
+                        deltaClass = 'positive';
+                    } else if (delta === 0) {
+                        deltaNote = '0';
+                        deltaClass = 'zero';
+                    } else {
+                        deltaNote = `${delta}`;
+                        deltaClass = '';
+                    }
+                } else {
+                    deltaNote = '起点';
+                }
+                
+                // 行样式
+                let rowClass = '';
+                if (percent === 90 || percent === 100) {
+                    rowClass = 'highlight';
+                }
+                
+                html += `
+                    <tr class="${rowClass}">
+                        <td><strong>${percent}%</strong></td>
+                        <td class="col-intensity">${intensity.toFixed(4)}</td>
+                        <td><span class="col-exec">${execIntensity}</span></td>
+                        <td class="col-field">${field.toFixed(4)}</td>
+                        <td class="col-delta ${deltaClass}">${deltaNote}</td>
+                    </tr>
+                `;
+            }
+            
+            tableBody.innerHTML = html;
+        }
+        
+        // 导出CSV
+        function exportCSV() {
+            const rows = document.querySelectorAll('#tableBody tr');
+            if (rows.length === 1 && rows[0].querySelector('td[colspan]')) {
+                alert('请先输入参数生成数据后再导出');
+                return;
+            }
+            
+            const threshold = thresholdSelect.value;
+            let csv = `静息运动阈值：${threshold}%\n`;
+            csv += '刻度 (%),强度参数，执行强度，电场强度 (V/m),强度增量(Δ执行强度)\n';
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                if (cells.length === 5) {
+                    const data = [
+                        cells[0].textContent.trim(),
+                        cells[1].textContent.trim(),
+                        cells[2].textContent.trim(),
+                        cells[3].textContent.trim(),
+                        cells[4].textContent.trim()
+                    ];
+                    csv += data.join(',') + '\n';
+                }
+            });
+            
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `电场速算表_阈值${threshold}%_${new Date().toISOString().slice(0,10)}.csv`;
+            link.click();
+        }
+        
+        // 截图导出图片
+        function captureScreenshot() {
+            const rows = document.querySelectorAll('#tableBody tr');
+            if (rows.length === 1 && rows[0].querySelector('td[colspan]')) {
+                alert('请先输入参数生成数据后再截图');
+                return;
+            }
+            
+            const loading = document.getElementById('loading');
+            const captureArea = document.getElementById('captureArea');
+            const threshold = thresholdSelect.value;
+            
+            loading.classList.add('show');
+            document.body.classList.add('screenshot-mode');
+            
+            setTimeout(() => {
+                html2canvas(captureArea, {
+                    scale: 2,
+                    useCORS: true,
+                    logging: false,
+                    backgroundColor: '#ffffff',
+                    scrollX: 0,
+                    scrollY: 0,
+                    windowWidth: captureArea.scrollWidth,
+                    windowHeight: captureArea.scrollHeight
+                }).then(canvas => {
+                    const imgData = canvas.toDataURL('image/png');
+                    const link = document.createElement('a');
+                    link.download = `电场速算表_阈值${threshold}%_${new Date().toISOString().slice(0,10)}.png`;
+                    link.href = imgData;
+                    link.click();
+                    
+                    document.body.classList.remove('screenshot-mode');
+                    loading.classList.remove('show');
+                }).catch(err => {
+                    console.error('截图失败:', err);
+                    alert('截图失败，请重试');
+                    document.body.classList.remove('screenshot-mode');
+                    loading.classList.remove('show');
+                });
+            }, 100);
+        }
+        
+        // 实时监听输入
+        e100Input.addEventListener('input', calculate);
+        thresholdSelect.addEventListener('change', calculate);
+        
+        // 页面加载时自动计算
+        window.addEventListener('load', calculate);
+    </script>
+</body>
+</html>
